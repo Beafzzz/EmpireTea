@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Afacad:ital,wght@0,400..700;1,400..700&family=Noto+Sans+Display:ital,wght@0,100..900;1,100..900&display=swap');
+@import 'tailwindcss';
+@plugin 'daisyui';
+
+html,
+body {
+  overflow: none;
+  background-color: white;
+}
+
+button,
+input,
+p,
+option,
+span,
+a,
+label,
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-family: 'Noto Sans Display', sans-serif;
+  font-optical-sizing: auto;
+}
+
+button {
+  cursor: pointer;
+}
+
+.fade-enter-active,
+.fade-leave-active {
+  transition: opacity 0.5s ease;
+  position: absolute;
+}
+
+.fade-enter-from,
+.fade-leave-to {
+  opacity: 0;
+}
+
+.list-move,
+.list-enter-active {
+  transition: all 0.5s ease-in;
+}
+
+.list-leave-active {
+  transition: all 0.3s ease-out;
+  position: absolute;
+}
+
+.list-enter-from,
+.list-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+:root {
+  --color-base-content: black;
+}
+
+@theme {
+  --color-base-content: black;
+  --animate-wiggle: wiggle 1s ease-in-out infinite;
+  @keyframes wiggle {
+    0%,
+    100% {
+      transform: rotate(-3deg);
+    }
+    50% {
+      transform: rotate(3deg);
+    }
+  }
+}
