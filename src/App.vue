@@ -9,6 +9,7 @@ import { ref, computed } from 'vue'
 export const useCartStore = defineStore('cart', () => {
   const cart = ref([])
   const showNotification = ref(false)
+  const showMaxItemsAlert = ref(false)
 
   const cartItemCount = computed(() => {
     return cart.value.reduce((total, item) => total + item.quantity, 0)
@@ -55,8 +56,16 @@ export const useCartStore = defineStore('cart', () => {
 
   function incrementQuantity(tea) {
     const item = cart.value.find((item) => item.teaId === tea.id)
-    if (item) {
+    if (item <= 100) {
       updateQuantity(tea, item.quantity + 1)
+    }
+    else{
+      setTimeout(() => {
+        showMaxItemsAlert.value = true
+      }, 1000)
+      setTimeout(() => {
+        showMaxItemsAlert.value = false
+      }, 3000)
     }
   }
 

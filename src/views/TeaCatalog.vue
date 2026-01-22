@@ -2,6 +2,13 @@
   <title>EMPIRE TEA - Каталог</title>
 
   <div class="flex min-w-auto flex-col items-center">
+    <div role="alert" class="alert alert-error">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+      <span>Error! Task failed successfully.</span>
+    </div>
+
     <a href="/"
       ><img
         class="fixed left-21 w-25 cursor-pointer"
@@ -86,7 +93,7 @@
             <div class="sticky top-13 rounded-xl bg-white p-5 shadow-md">
               <div class="mb-6 flex items-center justify-between md:hidden">
                 <h2 class="text-lg font-bold text-gray-800">Фильтры</h2>
-                <button @click="toggleMobileFilter" class="rounded-lg bg-gray-100 p-2">
+                <button class="rounded-lg bg-gray-100 p-2">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
                     class="h-5 w-5"
