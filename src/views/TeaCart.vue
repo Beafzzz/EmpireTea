@@ -1,83 +1,27 @@
 <template>
-  <title>EMPIRE TEA - Корзина ({{ cartStore.cartItemCount }})</title>
+  <title>EMPIRE TEA - Корзина ({{ cartStore.cartItemsCount }})</title>
 
   <div class="flex min-w-auto flex-col items-center">
-    <a href="/"
-      ><img
-        class="fixed left-21 w-25 cursor-pointer"
-        src="../assets/img/icon-empire-tea.svg"
-        alt="dragon"
-    /></a>
-    <img class="fixed right-21 w-25" src="../assets/img/chinese-lamp.svg" />
-    <header class="mt-6 mb-7 flex h-20 w-auto items-center justify-center gap-8">
-      <a href="/catalog" class="font-medium hover:cursor-pointer">Каталог</a>
-      <a href="/" class="font-medium hover:cursor-pointer">О нас</a>
-      <input
-        class="h-8 w-120 rounded border border-gray-200 p-2 font-medium placeholder:text-sm placeholder:text-[#e6e6e6]"
-        type="search"
-        name=""
-        id=""
-        placeholder="чай хочешь?"
-      />
-      <a href="/lastOrders" class="font-medium hover:cursor-pointer">Заказы</a>
-      <div class="indicator">
-        <a href="/favorites" class="font-medium hover:cursor-pointer">Избранное</a>
-        <transition name="fade">
-          <span
-            v-if="favoritesStore.favorites.length > 0"
-            class="indicator-item badge badge-xs text-white [--badge-color:#fb2c36]"
-            >{{ favoritesStore.favorites.length }}</span
-          >
-        </transition>
+    <transition-group name="fade">
+      <div v-if="cartStore.showMaxItemsAlert" role="alert" class="alert alert-error absolute top-5">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 shrink-0 stroke-current"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span>Ошибка! Введённое кол-во товара некорректно. Максимум: 99</span>
       </div>
-      <div class="indicator">
-        <a href="/cart" class="font-medium hover:cursor-pointer">Корзина</a>
-        <transition name="fade">
-          <span
-            v-if="cartStore.cartItemCount > 0"
-            class="indicator-item badge badge-xs text-white [--badge-color:#fb2c36]"
-            >{{ cartStore.cartItemCount }}</span
-          >
-        </transition>
-      </div>
+    </transition-group>
 
-      <button class="avatar">
-        <div class="w-12 rounded-full">
-          <img
-            class="hover:cursor-pointer"
-            onclick="login_btn.showModal()"
-            src="../assets/img/user-circle.svg"
-          />
-        </div>
-      </button>
-
-      <dialog id="login_btn" class="modal backdrop-blur-xs">
-        <fieldset class="modal-box fieldset rounded-box h-78 w-xl border bg-white p-4">
-          <form method="dialog">
-            <button class="btn btn-sm btn-circle btn-ghost absolute top-2 right-2 font-medium">
-              ✕
-            </button>
-          </form>
-          <p class="mb-5 text-base font-medium">Авторизация</p>
-
-          <label class="label font-medium">Email</label>
-          <input
-            type="email"
-            class="input input-neutral w-auto bg-white font-medium"
-            placeholder="Email"
-          />
-
-          <label class="label font-medium">Пароль</label>
-          <input
-            type="password"
-            class="input input-neutral w-auto bg-white font-medium"
-            placeholder="Password"
-          />
-
-          <button class="btn btn-neutral mt-7 font-medium text-white">Login</button>
-        </fieldset>
-      </dialog>
-    </header>
+    <MyHeader />
 
     <div class="mb-4 flex w-350 justify-start">
       <div class="indicator">
@@ -86,11 +30,11 @@
             {{ allUserCart.length > 0 ? 'Корзина' : 'Корзина пуста' }}
           </h1>
           <span
-            v-if="cartStore.cartItemCount > 0"
+            v-if="cartStore.cartItemsCount > 0"
             key="cart-indicator"
             class="indicator-item badge badge-xs text-white [--badge-color:#fb2c36]"
           >
-            {{ cartStore.cartItemCount }}
+            {{ cartStore.cartItemsCount }}
           </span>
         </transition-group>
       </div>
@@ -175,9 +119,13 @@
                       >
                         -
                       </button>
-                      <span class="w-8 text-center text-sm font-medium">{{
-                        cartStore.getQuantity(tea)
-                      }}</span>
+                      <input
+                        :value="cartStore.createCartItemModel(tea).value"
+                        @input="onInputHandler($event, tea)"
+                        @blur="focusHandler($event, tea)"
+                        @keydown.enter="focusHandler($event, tea)"
+                        class="w-8 text-center text-sm font-medium outline-none"
+                      />
                       <button
                         @click="
                           (cartStore.incrementQuantity(tea),
@@ -188,27 +136,22 @@
                         +
                       </button>
 
-                      <!-- Кнопки: сердце, корзина, купить -->
-                      <div class="ml-4 flex items-center space-x-2">
+                      <div class="relative ml-4 flex items-center space-x-2">
                         <button
-                          @click="cartStore.addToFavorite(tea)"
-                          class="rounded-full p-1.5 transition-colors hover:bg-red-50"
-                          title="Добавить в избранное"
+                          v-if="favoritesStore.existingItem(tea)"
+                          @click="favoritesStore.removeFromFavorites(tea)"
+                          class="right-3 bottom-3 rounded-full bg-white p-2 shadow-md transition-colors duration-200 hover:bg-red-50"
+                          title="Добавить в корзину"
                         >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="h-5 w-5 text-red-500"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="2"
-                              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
-                            />
-                          </svg>
+                          <img class="size-3" src="../assets/img/fav.svg" />
+                        </button>
+                        <button
+                          v-else
+                          @click="favoritesStore.addToFavorites(tea)"
+                          class="right-3 bottom-3 rounded-full bg-white p-2 shadow-md transition-colors duration-200 hover:bg-red-50"
+                          title="Добавить в корзину"
+                        >
+                          <img class="size-3" src="../assets/img/unFav.svg" />
                         </button>
 
                         <button
@@ -261,19 +204,16 @@
                 >
               </div>
 
-              <!-- Сумма товаров -->
               <div class="mb-2 flex justify-between">
                 <span>Товары ({{ totalItemsCount }})</span>
                 <span>{{ totalPriceWithDisc }}</span>
               </div>
 
-              <!-- Скидка -->
               <div class="mb-2 flex justify-between">
                 <span class="flex items-center"> Скидка </span>
                 <span class="text-red-500">- {{ totalPrice - totalPriceWithDisc }} ₽</span>
               </div>
 
-              <!-- Итоговая сумма -->
               <div class="mt-4 flex justify-between pb-2 font-bold">
                 <span>ИТОГО</span>
                 <div class="text-right">
@@ -403,6 +343,24 @@ export default {
       })
     }
 
+    const onInputHandler = (event, tea) => {
+      const value = event.target.value
+      const numValue = Number(value)
+
+      if (isNaN(numValue) || (numValue < 1 && numValue <= 99)) {
+        event.target.value = cartStore.createCartItemModel(tea).value
+      }
+    }
+
+    const focusHandler = (event, tea) => {
+      const value = Number(event.target.value)
+      if (!isNaN(value)) {
+        cartStore.createCartItemModel(tea).value = value
+      } else {
+        event.target.value = cartStore.createCartItemModel(tea).value
+      }
+    }
+
     onMounted(() => {
       updateSelectedItems()
     })
@@ -414,6 +372,8 @@ export default {
       totalItemsCount,
       favoritesStore,
       removeSelectedItems,
+      onInputHandler,
+      focusHandler,
       totalPrice,
       totalPriceWithDisc,
       totalOrderWeight,

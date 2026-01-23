@@ -2,89 +2,30 @@
   <title>EMPIRE TEA - Каталог</title>
 
   <div class="flex min-w-auto flex-col items-center">
-    <div role="alert" class="alert alert-error">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 shrink-0 stroke-current" fill="none" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-      </svg>
-      <span>Error! Task failed successfully.</span>
-    </div>
-
-    <a href="/"
-      ><img
-        class="fixed left-21 w-25 cursor-pointer"
-        src="../assets/img/icon-empire-tea.svg"
-        alt="dragon"
-    /></a>
-    <img class="fixed right-21 w-25" src="../assets/img/chinese-lamp.svg" />
-    <header class="mt-6 mb-7 flex h-20 w-auto items-center justify-center gap-8">
-      <a href="/catalog" class="font-medium hover:cursor-pointer">Каталог</a>
-      <a href="/" class="font-medium hover:cursor-pointer">О нас</a>
-      <input
-        class="h-8 w-120 rounded border border-gray-200 p-2 font-medium placeholder:text-sm placeholder:text-[#e6e6e6]"
-        type="search"
-        name=""
-        id=""
-        placeholder="чай хочешь?"
-      />
-      <a href="/lastOrders" class="font-medium hover:cursor-pointer">Заказы</a>
-      <div class="indicator">
-        <a href="/favorites" class="font-medium hover:cursor-pointer">Избранное</a>
-        <transition name="fade">
-          <span
-            v-if="favoritesStore.favorites.length > 0"
-            class="indicator-item badge badge-xs text-white [--badge-color:#fb2c36]"
-            >{{ favoritesStore.favorites.length }}</span
-          >
-        </transition>
+    <transition-group name="fade">
+      <div
+        v-if="cartStore.showMaxItemsAlert"
+        role="alert"
+        class="alert alert-error fixed top-5 z-10000"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          class="h-6 w-6 shrink-0 stroke-current"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"
+          />
+        </svg>
+        <span>Ошибка! Введённое кол-во товара некорректно. Максимум: 99</span>
       </div>
-      <div class="indicator">
-        <a href="/cart" class="font-medium hover:cursor-pointer">Корзина</a>
-        <transition name="fade">
-          <span
-            v-if="cartStore.cartItemCount > 0"
-            class="indicator-item badge badge-xs text-white [--badge-color:#fb2c36]"
-            >{{ cartStore.cartItemCount }}</span
-          >
-        </transition>
-      </div>
+    </transition-group>
 
-      <button class="avatar">
-        <div class="w-12 rounded-full">
-          <img
-            class="hover:cursor-pointer"
-            onclick="login_btn.showModal()"
-            src="../assets/img/user-circle.svg"
-          />
-        </div>
-      </button>
-
-      <dialog id="login_btn" class="modal backdrop-blur-xs">
-        <fieldset class="modal-box fieldset rounded-box h-78 w-xl border bg-white p-4">
-          <form method="dialog">
-            <button class="btn btn-sm btn-circle btn-ghost absolute top-2 right-2 font-medium">
-              ✕
-            </button>
-          </form>
-          <p class="mb-5 text-base font-medium">Авторизация</p>
-
-          <label class="label font-medium">Email</label>
-          <input
-            type="email"
-            class="input input-neutral w-auto bg-white font-medium"
-            placeholder="Email"
-          />
-
-          <label class="label font-medium">Пароль</label>
-          <input
-            type="password"
-            class="input input-neutral w-auto bg-white font-medium"
-            placeholder="Password"
-          />
-
-          <button class="btn btn-neutral mt-7 font-medium text-white">Login</button>
-        </fieldset>
-      </dialog>
-    </header>
+    <MyHeader />
 
     <div class="min-h-screen min-w-full">
       <div class="container mx-auto px-4 py-8">
@@ -195,93 +136,156 @@
                 </p>
               </div>
 
-              <div class="mt-4 md:mt-0">
-                <label class="mr-2 text-sm font-medium text-gray-700">Сортировка:</label>
-                <select v-model="sortBy" class="select bg-white">
-                  <option class="hover:bg-red-500 hover:text-white" value="default">
-                    По умолчанию
-                  </option>
-                  <option class="hover:bg-red-500 hover:text-white" value="price_asc">
-                    Цена: по возрастанию
-                  </option>
-                  <option class="hover:bg-red-500 hover:text-white" value="price_desc">
-                    Цена: по убыванию
-                  </option>
-                  <option class="hover:bg-red-500 hover:text-white" value="name_asc">
-                    Название: А-Я
-                  </option>
-                  <option class="hover:bg-red-500 hover:text-white" value="name_desc">
-                    Название: Я-А
-                  </option>
-                  <option class="hover:bg-red-500 hover:text-white" value="rating">
-                    По рейтингу
-                  </option>
-                </select>
+              <div class="mt-4 flex items-center justify-center gap-6">
+                <div class="flex h-max gap-1.5 rounded-xl bg-gray-100 p-2">
+                  <button
+                    @click="cardsGrid = false"
+                    :class="!cardsGrid ? 'rounded bg-[#c3c3c3] p-1' : ''"
+                  >
+                    <img
+                      :src="
+                        !cardsGrid
+                          ? 'src/assets/img/list-type.svg'
+                          : 'src/assets/img/list-type-unFocus.svg'
+                      "
+                    />
+                  </button>
+                  <button
+                    @click="cardsGrid = true"
+                    :class="cardsGrid ? 'rounded bg-[#c3c3c3] p-1' : ''"
+                  >
+                    <img
+                      :src="
+                        cardsGrid
+                          ? 'src/assets/img/grid-type.svg'
+                          : 'src/assets/img/grid-type-unFocus.svg'
+                      "
+                    />
+                  </button>
+                </div>
+                <div>
+                  <label class="mr-2 text-sm font-medium text-gray-700">Сортировка:</label>
+                  <select v-model="sortBy" class="select bg-white">
+                    <option class="hover:bg-red-500 hover:text-white" value="default">
+                      По умолчанию
+                    </option>
+                    <option class="hover:bg-red-500 hover:text-white" value="price_asc">
+                      Цена: по возрастанию
+                    </option>
+                    <option class="hover:bg-red-500 hover:text-white" value="price_desc">
+                      Цена: по убыванию
+                    </option>
+                    <option class="hover:bg-red-500 hover:text-white" value="name_asc">
+                      Название: А-Я
+                    </option>
+                    <option class="hover:bg-red-500 hover:text-white" value="name_desc">
+                      Название: Я-А
+                    </option>
+                    <option class="hover:bg-red-500 hover:text-white" value="rating">
+                      По рейтингу
+                    </option>
+                  </select>
+                </div>
               </div>
             </div>
 
             <div v-if="filteredTeas.length > 0">
-              <transition-group name="list" tag="div" class="grid grid-cols-3 gap-4">
+              <transition-group
+                name="list"
+                tag="div"
+                :class="cardsGrid ? 'grid grid-cols-3 gap-4' : 'flex w-full flex-col gap-4'"
+              >
                 <div
                   v-for="tea in filteredTeas"
                   :key="tea.id"
-                  class="overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg"
+                  :class="
+                    cardsGrid
+                      ? 'w-90 overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg'
+                      : 'flex h-32 flex-row rounded-2xl'
+                  "
                 >
-                  <div class="relative h-90 overflow-hidden bg-gray-100">
-                    <figure class="hover-gallery max-h-90">
+                  <div
+                    :class="
+                      cardsGrid
+                        ? 'relative size-90 overflow-hidden bg-gray-100'
+                        : 'relative size-32 overflow-hidden bg-gray-100'
+                    "
+                  >
+                    <figure class="hover-gallery h-full">
                       <img
                         v-for="(image, index) in tea.images"
                         :key="index"
                         :src="image"
                         alt="Image"
+                        :class="cardsGrid ? 'size-90' : 'size-32'"
                       />
                     </figure>
 
                     <button
+                      v-if="favoritesStore.existingItem(tea)"
+                      @click="favoritesStore.removeFromFavorites(tea)"
+                      class="absolute right-3 bottom-3 rounded-full bg-white p-2 shadow-md transition-colors duration-200 hover:bg-red-50"
+                      title="Добавить в корзину"
+                    >
+                      <img :class="cardsGrid ? 'size-5' : 'size-3'" src="../assets/img/fav.svg" />
+                    </button>
+                    <button
+                      v-else
                       @click="favoritesStore.addToFavorites(tea)"
                       class="absolute right-3 bottom-3 rounded-full bg-white p-2 shadow-md transition-colors duration-200 hover:bg-red-50"
                       title="Добавить в корзину"
                     >
-                      <img
-                        class="size-4.5"
-                        :src="
-                          favoritesStore.favorites.find((item, index) => {
-                            return item.favId === tea.id
-                          })
-                            ? 'src/assets/img/fav.svg'
-                            : 'src/assets/img/unFav.svg'
-                        "
-                      />
+                      <img :class="cardsGrid ? 'size-5' : 'size-3'" src="../assets/img/unFav.svg" />
                     </button>
                   </div>
 
-                  <div class="p-5">
-                    <div class="flex items-start justify-between">
-                      <div>
-                        <h3 class="line-clamp-1 text-lg font-bold text-gray-800">{{ tea.name }}</h3>
-                        <p class="mt-1 text-sm text-gray-600">{{ tea.origin }}</p>
+                  <div :class="cardsGrid ? 'p-5' : 'flex w-full justify-between p-3'">
+                    <div>
+                      <div
+                        :class="cardsGrid ? 'flex items-start justify-between' : 'flex flex-col'"
+                      >
+                        <div>
+                          <h3 class="line-clamp-1 text-lg font-bold text-gray-800">
+                            {{ tea.name }}
+                          </h3>
+                          <p class="mt-1 text-sm text-gray-600">{{ tea.origin }}</p>
+                        </div>
+
+                        <div class="flex items-center">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-3 w-3 text-yellow-400"
+                            viewBox="0 0 19 19"
+                            fill="currentColor"
+                          >
+                            <path
+                              d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
+                            />
+                          </svg>
+                          <span class="ml-1 text-sm font-medium text-gray-700">{{
+                            tea.rating
+                          }}</span>
+                        </div>
                       </div>
 
-                      <div class="flex items-center">
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="h-4 w-4 text-yellow-400"
-                          viewBox="0 0 20 20"
-                          fill="currentColor"
-                        >
-                          <path
-                            d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
-                          />
-                        </svg>
-                        <span class="ml-1 text-sm font-medium text-gray-700">{{ tea.rating }}</span>
-                      </div>
+                      <p
+                        :class="
+                          cardsGrid
+                            ? 'mt-3 line-clamp-2 h-10 text-sm text-gray-600'
+                            : 'text-gray-60 mt-3 line-clamp-2 h-10 max-w-200 text-sm'
+                        "
+                      >
+                        {{ tea.description }}
+                      </p>
                     </div>
 
-                    <p class="mt-3 line-clamp-2 h-10 text-sm text-gray-600">
-                      {{ tea.description }}
-                    </p>
-
-                    <div class="mt-5 flex items-center justify-between">
+                    <div
+                      :class="
+                        cardsGrid
+                          ? 'mt-5 flex items-center justify-between'
+                          : 'flex min-w-40 flex-col justify-between'
+                      "
+                    >
                       <div>
                         <div class="flex items-center">
                           <span class="text-xl font-bold text-gray-900"
@@ -297,25 +301,39 @@
                       </div>
 
                       <button
+                        v-if="!cartStore.existingItem(tea)"
                         @click="cartStore.addToCart(tea)"
-                        class="flex items-center rounded-lg bg-red-500 px-5 py-2.5 font-medium text-white transition-colors duration-200 hover:bg-red-600"
+                        :class="
+                          cardsGrid
+                            ? 'flex items-center rounded-lg bg-red-500 px-5 py-2.5 font-medium text-white transition-colors duration-200 hover:bg-red-600'
+                            : 'flex h-10 w-35 items-center rounded-lg bg-red-500 px-5 py-2.5 font-medium text-white transition-colors duration-200 hover:bg-red-600'
+                        "
                       >
-                        <svg
-                          xmlns="http://www.w3.org/2000/svg"
-                          class="mr-2 h-5 w-5"
-                          fill="none"
-                          viewBox="0 0 24 24"
-                          stroke="currentColor"
-                        >
-                          <path
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            stroke-width="2"
-                            d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-                          />
-                        </svg>
-                        <span>В корзину</span>
+                        <p class="flex items-center justify-center gap-2">
+                          <span class="text-2xl">+</span> В корзину
+                        </p>
                       </button>
+                      <div
+                        v-else
+                        :class="
+                          cardsGrid
+                            ? 'flex min-h-13 items-center gap-8 rounded-lg bg-red-500 px-5 py-2.5 font-medium text-white'
+                            : 'flex h-10 w-35 items-center justify-center gap-8 rounded-lg bg-red-500 px-3 py-2.5 font-medium text-white'
+                        "
+                      >
+                        <button @click="cartStore.decrementQuantity(tea)" class="text-base">
+                          —
+                        </button>
+                        <input
+                          :value="cartStore.createCartItemModel(tea).value"
+                          @input="onInputHandler($event, tea)"
+                          @blur="focusHandler($event, tea)"
+                          @keydown.enter="focusHandler($event, tea)"
+                          class="max-w-5 border-none outline-none"
+                          type="text"
+                        />
+                        <button @click="cartStore.incrementQuantity(tea)" class="text-xl">+</button>
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -379,26 +397,33 @@
 </template>
 
 <script>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
+import { useRoute } from 'vue-router'
 import { teas as teaData, teaTypes } from '@/data/teaData'
 import { useCartStore, useFavoritesStore } from '@/App.vue'
 
 export default {
   setup() {
     const teas = ref([])
+    const route = useRoute()
 
     const searchQuery = ref('')
     const selectedTypes = ref([])
     const selectedCountries = ref([])
     const priceRange = ref([0, 5000])
     const sortBy = ref('default')
-    const teaTypesData = ref(teaTypes)
+    const cardsGrid = ref(true)
 
     const cartStore = useCartStore()
     const favoritesStore = useFavoritesStore()
 
     const loadTeaData = () => {
       teas.value = teaData
+    }
+
+    const updateLocalQueryFromRoute = () => {
+      console.log('ROUTE', route.query)
+      searchQuery.value = route.query.query || ''
     }
 
     const filteredTeas = computed(() => {
@@ -455,9 +480,35 @@ export default {
       return price.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
     }
 
+    const onInputHandler = (event, tea) => {
+      const value = event.target.value
+      const numValue = Number(value)
+
+      if (isNaN(numValue) || (numValue < 1 && numValue <= 99)) {
+        event.target.value = cartStore.createCartItemModel(tea).value
+      }
+    }
+
+    const focusHandler = (event, tea) => {
+      const value = Number(event.target.value)
+      if (!isNaN(value)) {
+        cartStore.createCartItemModel(tea).value = value
+      } else {
+        event.target.value = cartStore.createCartItemModel(tea).value
+      }
+    }
+
     onMounted(() => {
       loadTeaData()
+      updateLocalQueryFromRoute()
     })
+
+    watch(
+      () => route.query,
+      (newQuery) => {
+        searchQuery.value = newQuery.query || ''
+      },
+    )
 
     return {
       teas,
@@ -466,12 +517,15 @@ export default {
       selectedCountries,
       priceRange,
       sortBy,
-      teaTypes: teaTypesData,
+      teaTypes,
       filteredTeas,
       favoritesStore,
       cartStore,
+      cardsGrid,
       resetFilters,
       formatPrice,
+      onInputHandler,
+      focusHandler,
     }
   },
 }

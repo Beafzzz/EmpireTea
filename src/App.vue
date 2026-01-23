@@ -11,7 +11,7 @@ export const useCartStore = defineStore('cart', () => {
   const showNotification = ref(false)
   const showMaxItemsAlert = ref(false)
 
-  const cartItemCount = computed(() => {
+  const cartItemsCount = computed(() => {
     return cart.value.reduce((total, item) => total + item.quantity, 0)
   })
 
@@ -19,17 +19,16 @@ export const useCartStore = defineStore('cart', () => {
     return cart.value.reduce((total, item) => total + item.tea.price * item.quantity, 0)
   })
 
+  function existingItem(tea) {
+    return cart.value.find((item) => item.teaId === tea.id)
+  }
+
+  function cartItemCount(tea) {
+    return existingItem(tea).quantity
+  }
+
   function addToCart(tea) {
-    const existingItem = cart.value.find((item) => {
-      return item.teaId === tea.id
-    })
-
-    if (existingItem) {
-      existingItem.quantity += 1
-    } else {
-      cart.value.push({ teaId: tea.id, quantity: 1 })
-    }
-
+    cart.value.push({ teaId: tea.id, quantity: 1 })
     saveCartToLocalStorage()
   }
 
@@ -48,21 +47,19 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function getQuantity(tea) {
-    const item = cart.value.find((item) => item.teaId === tea.id)
+    const item = existingItem(tea)
     if (item) {
       return item.quantity
     }
   }
 
   function incrementQuantity(tea) {
-    const item = cart.value.find((item) => item.teaId === tea.id)
-    if (item <= 100) {
+    const item = existingItem(tea)
+    console.log(item)
+    if (item.quantity + 1 <= 99) {
       updateQuantity(tea, item.quantity + 1)
-    }
-    else{
-      setTimeout(() => {
-        showMaxItemsAlert.value = true
-      }, 1000)
+    } else {
+      showMaxItemsAlert.value = true
       setTimeout(() => {
         showMaxItemsAlert.value = false
       }, 3000)
@@ -70,8 +67,8 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function decrementQuantity(tea) {
-    const item = cart.value.find((item) => item.teaId === tea.id)
-    if (item && item.quantity - 1 > 0) {
+    const item = existingItem(tea)
+    if (item.quantity - 1 > 0) {
       updateQuantity(tea, item.quantity - 1)
     } else {
       removeFromCart(tea)
@@ -79,11 +76,20 @@ export const useCartStore = defineStore('cart', () => {
   }
 
   function updateQuantity(tea, quantity) {
-    const item = cart.value.find((item) => item.teaId === tea.id)
-    if (item) {
+    const item = existingItem(tea)
+    let arg = false
+    if (quantity <= 99) {
       item.quantity = quantity
+      saveCartToLocalStorage()
+      arg = true
+    } else {
+      showMaxItemsAlert.value = true
+      setTimeout(() => {
+        showMaxItemsAlert.value = false
+      }, 3000)
+      arg = false
     }
-    saveCartToLocalStorage()
+    return arg
   }
 
   function saveCartToLocalStorage() {
@@ -92,9 +98,7 @@ export const useCartStore = defineStore('cart', () => {
       quantity: item.quantity,
     }))
     localStorage.setItem('teaCart', JSON.stringify(cartData))
-    setTimeout(() => {
-      showNotification.value = true
-    }, 1000)
+    showNotification.value = true
     setTimeout(() => {
       showNotification.value = false
     }, 3000)
@@ -111,32 +115,50 @@ export const useCartStore = defineStore('cart', () => {
     }
   }
 
+  function createCartItemModel(tea) {
+    return computed({
+      get() {
+        return cartItemCount(tea)
+      },
+      set(value) {
+        updateQuantity(tea, value)
+      },
+    })
+  }
+
   loadCartFromLocalStorage()
 
   return {
     cart,
     showNotification,
+    showMaxItemsAlert,
+    cartItemsCount,
     cartItemCount,
     clearCart,
     cartTotal,
     addToCart,
     removeFromCart,
+    existingItem,
+    updateQuantity,
     getQuantity,
     decrementQuantity,
     incrementQuantity,
+    createCartItemModel,
   }
 })
 
 export const useFavoritesStore = defineStore('favorites', () => {
   const favorites = ref([])
 
+  function existingItem(favorite) {
+    return favorites.value.find((item) => item.favId === favorite.id)
+  }
+
   function addToFavorites(favorite) {
     console.log('ADD FAV', favorite)
-    const existingItem = favorites.value.find((item) => {
-      return item.favId === favorite.id
-    })
+    const item = existingItem(favorite)
 
-    if (existingItem) {
+    if (item) {
       //
     } else {
       favorites.value.push({ favId: favorite.id })
@@ -174,6 +196,7 @@ export const useFavoritesStore = defineStore('favorites', () => {
 
   return {
     favorites,
+    existingItem,
     addToFavorites,
     removeFromFavorites,
   }
