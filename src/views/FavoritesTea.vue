@@ -68,7 +68,7 @@
         <div
           v-for="favorites in filteredFavorites"
           :key="favorites.id"
-          class="overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg"
+          :class="cardsGrid ? 'overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg' : 'flex overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg' "
         >
           <div
             :class="
