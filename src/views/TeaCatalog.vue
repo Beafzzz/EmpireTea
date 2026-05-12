@@ -400,7 +400,8 @@
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { teas as teaData, teaTypes } from '@/data/teaData'
-import { useCartStore, useFavoritesStore } from '@/App.vue'
+import { useCartStore } from '@/stores/cartStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 
 export default {
   setup() {

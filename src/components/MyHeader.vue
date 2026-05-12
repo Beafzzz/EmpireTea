@@ -79,7 +79,8 @@
 </template>
 
 <script>
-import { useCartStore, useFavoritesStore } from '@/App.vue'
+import { useCartStore } from '@/stores/cartStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 

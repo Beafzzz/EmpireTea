@@ -237,7 +237,9 @@
 
 <script>
 import { ref, computed, onMounted, watch } from 'vue'
-import { useCartStore, useFavoritesStore, useOrderStore } from '@/App.vue'
+import { useCartStore } from '@/stores/cartStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
+import { useOrderStore } from '@/stores/orderStore'
 import { teas as teaData } from '@/data/teaData'
 
 export default {

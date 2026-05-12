@@ -73,7 +73,9 @@
 
 <script>
 import { computed } from 'vue'
-import { useCartStore, useFavoritesStore, useOrderStore } from '@/App.vue'
+import { useCartStore } from '@/stores/cartStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
+import { useOrderStore } from '@/stores/orderStore'
 import { teas } from '@/data/teaData'
 
 export default {

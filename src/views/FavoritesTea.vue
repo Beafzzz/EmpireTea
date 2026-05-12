@@ -68,7 +68,11 @@
         <div
           v-for="favorites in filteredFavorites"
           :key="favorites.id"
-          :class="cardsGrid ? 'overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg' : 'flex overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg' "
+          :class="
+            cardsGrid
+              ? 'overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg'
+              : 'flex overflow-hidden rounded-xl bg-white shadow-md transition-shadow duration-300 hover:shadow-lg'
+          "
         >
           <div
             :class="
@@ -201,28 +205,28 @@
       <p class="text-lg text-gray-500">У вас пока нет избранных товаров</p>
     </div>
     <transition-group name="fade">
-        <div v-if="cartStore.showNotification" class="fixed right-4 bottom-4 z-50">
-          <div
-            class="animate-fade-in-up flex items-center rounded-lg bg-red-500 px-5 py-3 text-white shadow-lg"
+      <div v-if="cartStore.showNotification" class="fixed right-4 bottom-4 z-50">
+        <div
+          class="animate-fade-in-up flex items-center rounded-lg bg-red-500 px-5 py-3 text-white shadow-lg"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            class="mr-2 h-5 w-5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
           >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              class="mr-2 h-5 w-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M5 13l4 4L19 7"
-              />
-            </svg>
-            <span>Товар добавлен в корзину!</span>
-          </div>
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M5 13l4 4L19 7"
+            />
+          </svg>
+          <span>Товар добавлен в корзину!</span>
         </div>
-      </transition-group>
+      </div>
+    </transition-group>
     <MyFooter />
   </div>
 </template>
@@ -230,7 +234,8 @@
 <script>
 import { computed, ref } from 'vue'
 import { teas as teaData } from '@/data/teaData'
-import { useFavoritesStore, useCartStore } from '@/App.vue'
+import { useFavoritesStore } from '@/stores/favoritesStore'
+import { useCartStore } from '@/stores/cartStore'
 
 export default {
   setup() {

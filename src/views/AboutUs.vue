@@ -30,7 +30,8 @@
 </template>
 
 <script>
-import { useCartStore, useFavoritesStore } from '@/App.vue'
+import { useCartStore } from '@/stores/cartStore'
+import { useFavoritesStore } from '@/stores/favoritesStore'
 export default {
   setup() {
     const favoritesStore = useFavoritesStore()
